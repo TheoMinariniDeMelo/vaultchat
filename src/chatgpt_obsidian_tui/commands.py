@@ -64,7 +64,10 @@ class CommandRegistry:
         await command.handler()
 
 
-def build_default_registry(send_to_obsidian: AsyncHandler) -> CommandRegistry:
+def build_default_registry(
+    send_to_obsidian: AsyncHandler,
+    close_sidebar: AsyncHandler,
+) -> CommandRegistry:
     return CommandRegistry(
         [
             CommandDefinition(
@@ -73,6 +76,13 @@ def build_default_registry(send_to_obsidian: AsyncHandler) -> CommandRegistry:
                 description="Converte a ultima resposta e salva como nota no vault.",
                 aliases=("obsidian", "save", "export"),
                 handler=send_to_obsidian,
+            ),
+            CommandDefinition(
+                name="close-conversation-sidebar",
+                label="Close conversation sidebar",
+                description="Fecha o sidebar com o historico de conversas.",
+                aliases=("close sidebar", "hide sidebar", "fechar sidebar", "fechar historico"),
+                handler=close_sidebar,
             ),
         ]
     )

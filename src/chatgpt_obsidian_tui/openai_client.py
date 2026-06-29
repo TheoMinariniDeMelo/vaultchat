@@ -56,6 +56,25 @@ Formato obrigatorio:
 """.strip()
 
 
+CONVERSATION_TITLE_PROMPT = """
+Voce deve criar um titulo curto e claro para uma conversa.
+
+Considere a primeira mensagem do usuario:
+
+{{FIRST_USER_MESSAGE}}
+
+Considere a primeira resposta do assistant:
+
+{{FIRST_ASSISTANT_RESPONSE}}
+
+Regras:
+- O titulo deve resumir o tema principal da conversa.
+- Use no maximo 6 palavras.
+- Evite aspas, ponto final e comentarios extras.
+- Retorne somente o titulo final.
+""".strip()
+
+
 @dataclass(slots=True)
 class ChatMessage:
     role: Literal["developer", "user", "assistant"]
@@ -125,6 +144,32 @@ class OpenAIChatClient:
         )
         raw_text = self._extract_output_text(response).strip()
         return self._parse_save_location(raw_text)
+
+    def generate_conversation_title(
+        self,
+        first_user_message: str,
+        first_assistant_response: str,
+    ) -> str:
+        prompt = (
+            CONVERSATION_TITLE_PROMPT.replace(
+                "{{FIRST_USER_MESSAGE}}",
+                first_user_message.strip(),
+            ).replace(
+                "{{FIRST_ASSISTANT_RESPONSE}}",
+                first_assistant_response.strip(),
+            )
+        )
+        response = self._client.responses.create(
+            model=self.model,
+            input=[
+                {
+                    "role": "developer",
+                    "content": "Return only the final conversation title.",
+                },
+                {"role": "user", "content": prompt},
+            ],
+        )
+        return self._extract_output_text(response).strip()
 
     @staticmethod
     def _extract_output_text(response: Any) -> str:
